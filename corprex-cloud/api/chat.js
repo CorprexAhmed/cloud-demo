@@ -1,31 +1,3 @@
-// api/login.js
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  const { username, password } = req.body;
-  
-  // Get users from environment variable (set in Vercel dashboard)
-  const validUsers = JSON.parse(process.env.VALID_USERS || '{}');
-  
-  if (validUsers[username] && validUsers[username] === password) {
-    const token = Math.random().toString(36).substring(2) + Date.now().toString(36);
-    
-    res.status(200).json({
-      success: true,
-      token,
-      username
-    });
-  } else {
-    res.status(401).json({
-      success: false,
-      message: 'Invalid credentials'
-    });
-  }
-}
-
-// api/chat.js
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -93,22 +65,5 @@ export default async function handler(req, res) {
       success: false,
       message: 'Error processing chat request'
     });
-  }
-}
-
-// api/admin/users.js
-export default async function handler(req, res) {
-  // Check admin token
-  const adminToken = req.headers.authorization;
-  if (adminToken !== `Bearer ${process.env.ADMIN_TOKEN}`) {
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
-
-  if (req.method === 'GET') {
-    // Get users list
-    const users = JSON.parse(process.env.VALID_USERS || '{}');
-    res.status(200).json({ users: Object.keys(users) });
-  } else {
-    res.status(405).json({ error: 'Method not allowed' });
   }
 }
